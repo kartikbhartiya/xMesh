@@ -39,6 +39,29 @@ const MAX_ENTRIES = 500;
 const chain: AuditEntry[] = [];
 
 /**
+ * Serialises a value with object keys sorted at every level, so the digest is
+ * stable regardless of insertion order.
+ *
+ * This is deliberately hand-rolled. `JSON.stringify(value, keyArray)` looks like
+ * it would do the job, but an array replacer is an allowlist applied at *every*
+ * nesting depth — it would silently drop the contents of `detail` and leave them
+ * uncommitted, which would make the whole chain unable to detect a tampered
+ * amount.
+ *
+ * @param value - The value to serialise.
+ * @returns A canonical string form.
+ */
+function canonicalize(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null";
+  if (Array.isArray(value)) return `[${value.map(canonicalize).join(",")}]`;
+
+  const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  );
+  return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${canonicalize(item)}`).join(",")}}`;
+}
+
+/**
  * Computes the hash commitment for an entry.
  *
  * @param seq - Entry sequence number.
@@ -55,9 +78,21 @@ function computeHash(
   detail: AuditEntry["detail"],
   prevHash: string,
 ): string {
-  // Sorted keys keep the digest stable regardless of insertion order.
-  const canonical = JSON.stringify({ seq, at, event, detail }, Object.keys({ seq, at, event, detail }).sort());
+  const canonical = canonicalize({ seq, at, event, detail });
   return createHash("sha256").update(prevHash).update(canonical).digest("hex");
+}
+
+/**
+ * Recomputes the commitment for an entry as it currently stands.
+ *
+ * Exposed so callers — and tests — can prove that a specific field is covered
+ * by the digest.
+ *
+ * @param entry - The entry to hash.
+ * @returns Hex-encoded SHA-256 digest.
+ */
+export function hashOf(entry: Omit<AuditEntry, "hash">): string {
+  return computeHash(entry.seq, entry.at, entry.event, entry.detail, entry.prevHash);
 }
 
 /**
@@ -98,7 +133,12 @@ export function append(event: AuditEvent, detail: AuditEntry["detail"] = {}): Au
  * @returns The audit entries.
  */
 export function recent(limit = 50): AuditEntry[] {
-  return [...chain].reverse().slice(0, limit);
+  // Deep copies, so a caller cannot corrupt the retained chain by mutating a
+  // returned entry.
+  return [...chain]
+    .reverse()
+    .slice(0, limit)
+    .map((entry) => ({ ...entry, detail: { ...entry.detail } }));
 }
 
 export interface ChainVerification {

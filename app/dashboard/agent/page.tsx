@@ -235,6 +235,49 @@ export default function AgentPage() {
         </button>
       </div>
 
+      {/* Explainer — shown until the first run, so the page reads on arrival. */}
+      {!run && !running && (
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <h2 className="text-sm font-bold text-slate-900">What happens when you press Run</h2>
+          <p className="text-[11px] text-slate-500 mt-0.5">
+            Four gates run before any money moves. A request that fails one of them costs nothing.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 mt-4">
+            {[
+              { icon: ShieldCheck, label: "Screen input", detail: "Deterministic injection check on the task." },
+              { icon: Route, label: "Choose tool", detail: "One of eight, constrained to real catalogue slugs." },
+              { icon: CheckCircle2, label: "Validate", detail: "Request body must satisfy that tool's schema." },
+              { icon: Wallet, label: "Check budget", detail: "Per-call cap and rolling budget, enforced server-side." },
+              { icon: Sparkles, label: "Pay", detail: "Signs a USDC transfer, settled on Algorand TestNet." },
+            ].map((stage, index) => {
+              const Icon = stage.icon;
+              return (
+                <div key={stage.label} className="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
+                  <div className="flex items-center gap-1.5">
+                    <Icon className="w-3.5 h-3.5 text-indigo-600" />
+                    <span className="text-[10px] font-bold text-slate-400">
+                      {index < 4 ? `GATE ${index + 1}` : "SETTLE"}
+                    </span>
+                  </div>
+                  <p className="text-xs font-bold text-slate-900 mt-1">{stage.label}</p>
+                  <p className="text-[10px] text-slate-500 leading-snug mt-0.5">{stage.detail}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          <p className="text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-100">
+            Try the <strong className="text-slate-700">Injection attempt</strong> preset to watch it refuse at gate
+            one, or tighten the cap in the{" "}
+            <a href="/dashboard/security" className="font-semibold text-indigo-600 hover:text-indigo-700">
+              security console
+            </a>{" "}
+            to watch it refuse at gate four.
+          </p>
+        </div>
+      )}
+
       {/* Trace */}
       {run && run.trace.length > 0 && (
         <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-3">

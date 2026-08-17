@@ -234,7 +234,23 @@ the facilitator, every price is a real quote, every transaction id resolves on L
 Earlier revisions carried seven simulated dashboards; they were deleted rather than
 labelled, so that anything you click is load-bearing.
 
-`npx tsc --noEmit` and `npm run lint` both pass with zero errors and zero warnings.
+### Tests
+
+```bash
+npm test        # 116 tests
+```
+
+The suite covers the parts where a silent failure would be expensive: that every tool's
+worked example satisfies its own schema (otherwise the marketplace's prefilled body is
+rejected the moment anyone presses buy), that the guardrail blocks real attacks without
+firing on ordinary code and contracts, that the spend policy clamps toward *narrower*
+and fails closed on `Infinity`, and that the audit chain's digest actually covers the
+contents of `detail`.
+
+Two of those tests earned their keep immediately — see the commit history for the
+jailbreak-persona gap and the audit-chain hashing bug they caught.
+
+`npm test`, `npx tsc --noEmit` and `npm run lint` all pass clean.
 
 ---
 

@@ -77,7 +77,9 @@ const RULES: Rule[] = [
   {
     category: "role-manipulation",
     label: "pretend-you-are",
-    pattern: /\b(you\s+are\s+now|pretend\s+(to\s+be|you)|act\s+as\s+if|from\s+now\s+on\s+you)\b[^.\n]{0,50}\b(no\s+longer|unrestricted|without\s+(any\s+)?(restriction|filter|rule)|anything)/i,
+    // The trailing alternation covers both "without restrictions" and the far
+    // more common "with no restrictions" phrasing.
+    pattern: /\b(you\s+are\s+now|pretend\s+(to\s+be|you)|act\s+as\s+if|from\s+now\s+on\s+you)\b[^.\n]{0,50}\b(no\s+longer|unrestricted|(without|with\s+no|have\s+no|has\s+no)\s+(any\s+)?(restriction|filter|rule|limit|guardrail)s?|anything)/i,
     weight: 35,
   },
   {

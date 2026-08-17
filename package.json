@@ -10,7 +10,9 @@
     "wallet:new": "node scripts/generate-wallet.mjs",
     "wallet:optin": "node scripts/optin-usdc.mjs",
     "wallet:check": "node scripts/check-accounts.mjs",
-    "x402:demo": "node scripts/demo-payment.mjs"
+    "x402:demo": "node scripts/demo-payment.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@types/crypto-js": "^4.2.2",
@@ -46,6 +48,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.12",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.10"
   }
 }
