@@ -30,10 +30,10 @@ export async function POST(request: NextRequest) {
         "Connection": "keep-alive",
       },
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("AI Chat API Error:", error);
     return NextResponse.json(
-      { error: "AI Processing Error", details: error?.message || "Internal server error" },
+      { error: "AI Processing Error", details: (error instanceof Error ? error.message : undefined) || "Internal server error" },
       { status: 500 }
     );
   }

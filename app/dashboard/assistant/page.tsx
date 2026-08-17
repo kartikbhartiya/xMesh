@@ -34,6 +34,9 @@ export default function AssistantPage() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const chatBottomRef = useRef<HTMLDivElement | null>(null);
+  // Monotonic counter for message ids. A ref keeps id generation out of render,
+  // which Date.now() would not.
+  const messageSeqRef = useRef(0);
 
   const sampleQueries = [
     "What is x402?",
@@ -51,13 +54,14 @@ export default function AssistantPage() {
     const q = textToSend || query;
     if (!q.trim() || isGenerating) return;
 
-    const userMsg: Message = { id: `user_${Date.now()}`, role: "user", text: q };
+    const seq = (messageSeqRef.current += 1);
+    const userMsg: Message = { id: `user_${seq}`, role: "user", text: q };
     const newMessages = [...messages, userMsg];
     setMessages(newMessages);
     if (!textToSend) setQuery("");
 
     setIsGenerating(true);
-    const assistantMsgId = `asst_${Date.now()}`;
+    const assistantMsgId = `asst_${seq}`;
 
     // Create abort controller for stop generation feature
     const controller = new AbortController();
@@ -82,7 +86,6 @@ export default function AssistantPage() {
 
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
-      let fullText = "";
 
       if (reader) {
         while (true) {
@@ -100,22 +103,24 @@ export default function AssistantPage() {
               try {
                 const parsed = JSON.parse(dataStr);
                 const content = parsed.choices?.[0]?.delta?.content || "";
-                fullText += content;
+                if (!content) continue;
 
+                // Appending inside the updater avoids a mutable accumulator
+                // captured across the stream.
                 setMessages(prev =>
                   prev.map(msg =>
-                    msg.id === assistantMsgId ? { ...msg, text: fullText } : msg
+                    msg.id === assistantMsgId ? { ...msg, text: msg.text + content } : msg
                   )
                 );
-              } catch (e) {
+              } catch {
                 // Ignore SSE framing json parse errors
               }
             }
           }
         }
       }
-    } catch (err: any) {
-      if (err.name !== "AbortError") {
+    } catch (err) {
+      if (!(err instanceof Error) || err.name !== "AbortError") {
         setMessages(prev => [
           ...prev,
           { id: assistantMsgId, role: "assistant", text: "Sorry, I encountered an error streaming responses from Groq AI." }

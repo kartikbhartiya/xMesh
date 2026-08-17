@@ -11,9 +11,10 @@ import {
   Users, 
   Globe2, 
   FileCheck, 
-  Bot, 
-  BookOpen, 
-  ArrowUpRight
+  Bot,
+  BookOpen,
+  ArrowUpRight,
+  ShieldCheck
 } from "lucide-react";
 
 export function PillNavbar() {
@@ -35,9 +36,12 @@ export function PillNavbar() {
 
   const navItems = [
     { name: "Overview", href: "/dashboard", icon: LayoutDashboard },
+    { name: "Agent", href: "/dashboard/agent", icon: Bot, badge: "AUTO" },
+    { name: "Live x402", href: "/dashboard/x402", icon: Zap, badge: "LIVE" },
     { name: "Marketplace", href: "/dashboard/marketplace", icon: Store },
     { name: "Merchants", href: "/dashboard/merchants", icon: Users },
     { name: "Networks", href: "/dashboard/networks", icon: Globe2 },
+    { name: "Security", href: "/dashboard/security", icon: ShieldCheck },
     { name: "Receipts", href: "/dashboard/receipts", icon: FileCheck },
     { name: "AI Assistant", href: "/dashboard/assistant", icon: Bot, badge: "AI" },
     { name: "Docs", href: "/dashboard/docs", icon: BookOpen },
@@ -52,7 +56,7 @@ export function PillNavbar() {
         scale: navScale,
         boxShadow: navShadow,
       }}
-      className="fixed top-4 left-1/2 -translate-x-1/2 z-50 h-14 bg-white/80 backdrop-blur-xl border border-white/90 rounded-full px-3 flex items-center justify-between pointer-events-auto shadow-md"
+      className="fixed top-4 left-1/2 -translate-x-1/2 z-50 h-14 max-w-[calc(100vw-1.5rem)] bg-white/80 backdrop-blur-xl border border-white/90 rounded-full px-3 flex items-center justify-between pointer-events-auto shadow-md"
     >
       {/* Brand Logo */}
       <Link href="/dashboard" className="flex items-center gap-2 pl-2 pr-1 group shrink-0">
@@ -71,7 +75,7 @@ export function PillNavbar() {
       {/* Navigation Items with Rock-Solid Height & Morphing Active Capsule */}
       <div 
         onMouseLeave={() => setHoveredTab(null)}
-        className="flex items-center gap-0.5 relative bg-slate-100/70 p-1 rounded-full border border-slate-200/60 h-10"
+        className="flex items-center gap-0.5 relative bg-slate-100/70 p-1 rounded-full border border-slate-200/60 h-10 overflow-x-auto no-scrollbar"
       >
         {navItems.map((item) => {
           const Icon = item.icon;

@@ -2,14 +2,15 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Store, Search, CheckCircle2, Clock, ArrowRight, Sparkles, RefreshCw } from "lucide-react";
-import { FacilitatorClient, FacilitatorResource } from "@/lib/facilitator-client";
+import { Store, Search, ArrowRight, Sparkles, RefreshCw, AlertTriangle, Coins } from "lucide-react";
+import { FacilitatorClient, type FacilitatorResource } from "@/lib/facilitator-client";
 
 export default function MarketplacePage() {
   const [resources, setResources] = useState<FacilitatorResource[]>([]);
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [parsingAi, setParsingAi] = useState(false);
   const [aiMessage, setAiMessage] = useState<string | null>(null);
 
@@ -17,10 +18,10 @@ export default function MarketplacePage() {
     async function loadResources() {
       setLoading(true);
       try {
-        const data = await FacilitatorClient.getResources(selectedCategory);
-        setResources(data);
+        setResources(await FacilitatorClient.getResources(selectedCategory));
+        setError(null);
       } catch (err) {
-        console.error("Failed to load discovery resources", err);
+        setError(err instanceof Error ? err.message : "Failed to load the resource catalogue.");
       } finally {
         setLoading(false);
       }
@@ -28,81 +29,91 @@ export default function MarketplacePage() {
     loadResources();
   }, [selectedCategory]);
 
-  const handleGroqAiSearch = async () => {
+  /**
+   * Uses the LLM to turn a natural-language query into a category filter.
+   */
+  async function handleGroqAiSearch() {
     if (!searchQuery.trim()) return;
     setParsingAi(true);
     setAiMessage(null);
 
     try {
-      const res = await fetch("/api/ai/search-parse", {
+      const response = await fetch("/api/ai/search-parse", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ query: searchQuery }),
       });
 
-      const parsed = await res.json();
+      const parsed = await response.json();
       if (parsed.category) setSelectedCategory(parsed.category);
       if (parsed.searchTerm) setSearchQuery(parsed.searchTerm);
-
-      setAiMessage(`Groq AI filtered for Category: "${parsed.category}"`);
-    } catch (e) {
-      console.error("AI Search Parse Error", e);
+      setAiMessage(`Filtered by category "${parsed.category ?? "all"}"`);
+    } catch {
+      setAiMessage("AI search is unavailable — set GROQ_API_KEY to enable it.");
     } finally {
       setParsingAi(false);
     }
-  };
+  }
 
-  const filteredResources = resources.filter((r) => {
-    const matchesCat = selectedCategory === "all" || r.category.toLowerCase() === selectedCategory.toLowerCase();
-    const matchesSearch = r.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          r.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          r.merchant.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCat && matchesSearch;
+  const filteredResources = resources.filter((resource) => {
+    const query = searchQuery.toLowerCase();
+    return (
+      resource.title.toLowerCase().includes(query) ||
+      resource.description.toLowerCase().includes(query) ||
+      resource.tags.some((tag) => tag.toLowerCase().includes(query))
+    );
   });
 
-  const categories = ["all", "OCR", "LLM", "Scraping", "Translation"];
+  const categories = ["all", ...Array.from(new Set(resources.map((resource) => resource.category)))];
 
   return (
     <div className="space-y-8">
-      {/* Header Banner */}
       <div>
         <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
           Discovery Marketplace <Store className="w-5 h-5 text-indigo-600" />
         </h1>
         <p className="text-xs text-slate-500 mt-1">
-          Explore paid digital APIs, AI endpoints, and compute resources registered on the x402 Facilitator Bazaar (`GET /discovery/resources`).
+          Live x402 resources served by this deployment. Each is priced in TestNet USDC and settles on Algorand
+          through the GoPlausible facilitator.
         </p>
       </div>
 
-      {/* Filter & Search Bar */}
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 flex items-center gap-2 text-sm text-red-800">
+          <AlertTriangle className="w-4 h-4" />
+          {error}
+        </div>
+      )}
+
       <div className="saas-card p-4 space-y-3">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          {/* Category Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
-            {categories.map((cat) => (
+            {categories.map((category) => (
               <button
-                key={cat}
-                onClick={() => { setSelectedCategory(cat); setAiMessage(null); }}
+                key={category}
+                onClick={() => {
+                  setSelectedCategory(category);
+                  setAiMessage(null);
+                }}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer capitalize ${
-                  selectedCategory === cat
+                  selectedCategory === category
                     ? "bg-indigo-600 text-white shadow-xs"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
                 }`}
               >
-                {cat}
+                {category}
               </button>
             ))}
           </div>
 
-          {/* Search Input & Groq AI Button */}
           <div className="flex items-center gap-2 w-full md:w-auto">
             <div className="relative flex-1 md:w-72">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
               <input
                 type="text"
-                placeholder="Search or type e.g. 'OCR API under $0.01'"
+                placeholder="Search e.g. 'summarize documents'"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(event) => setSearchQuery(event.target.value)}
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500"
               />
             </div>
@@ -112,8 +123,12 @@ export default function MarketplacePage() {
               disabled={parsingAi || !searchQuery.trim()}
               className="px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-semibold text-xs border border-purple-200 flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
             >
-              {parsingAi ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5 text-purple-600" />}
-              <span>Groq Search</span>
+              {parsingAi ? (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="w-3.5 h-3.5 text-purple-600" />
+              )}
+              <span>AI Search</span>
             </button>
           </div>
         </div>
@@ -126,64 +141,65 @@ export default function MarketplacePage() {
         )}
       </div>
 
-      {/* Resource Cards Grid */}
       {loading ? (
         <div className="p-12 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
           <RefreshCw className="w-4 h-4 animate-spin text-indigo-600" />
-          <span>Loading discovery resources from x402 Facilitator...</span>
+          <span>Loading resource catalogue…</span>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredResources.map((res) => (
-            <div 
-              key={res.id} 
+          {filteredResources.map((resource) => (
+            <div
+              key={resource.slug}
               className="saas-card saas-card-hover p-6 flex flex-col justify-between space-y-4 group"
             >
               <div>
-                {/* Category & Network Badges */}
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 uppercase">
-                    {res.category}
+                    {resource.category}
                   </span>
                   <span className="text-[10px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
-                    {res.network}
+                    {resource.networkLabel}
                   </span>
                 </div>
 
-                {/* Title & Merchant */}
                 <h3 className="text-base font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                  {res.title}
+                  {resource.title}
                 </h3>
-                <p className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 font-medium">
-                  <span>{res.merchant}</span>
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                </p>
 
-                {/* Description */}
-                <p className="text-xs text-slate-600 mt-3 line-clamp-2 leading-relaxed">
-                  {res.description}
-                </p>
+                <p className="text-xs text-slate-600 mt-3 line-clamp-3 leading-relaxed">{resource.description}</p>
+
+                <div className="flex flex-wrap gap-1 mt-3">
+                  {resource.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="text-[10px] px-2 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-200"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
               </div>
 
-              {/* Pricing & Detail Action */}
               <div className="pt-4 border-t border-slate-100 space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <div>
-                    <span className="text-[10px] text-slate-400 block font-medium">Rate / Call</span>
-                    <span className="text-base font-mono font-bold text-emerald-600">{res.pricing}</span>
+                    <span className="text-[10px] text-slate-400 block font-medium">Price / call</span>
+                    <span className="text-base font-mono font-bold text-emerald-600">{resource.price}</span>
                   </div>
-
                   <div className="text-right">
-                    <span className="text-[10px] text-slate-400 block font-medium">SLA / Latency</span>
-                    <span className="font-semibold text-slate-700 font-mono">{res.uptime} ({res.latency})</span>
+                    <span className="text-[10px] text-slate-400 block font-medium">Asset</span>
+                    <span className="font-semibold text-slate-700 font-mono flex items-center gap-1">
+                      <Coins className="w-3 h-3" /> USDC #{resource.assetId}
+                    </span>
                   </div>
                 </div>
 
                 <Link
-                  href={`/dashboard/marketplace/${res.id}`}
+                  href={`/dashboard/marketplace/${resource.slug}`}
                   className="flex items-center justify-center gap-2 w-full py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 hover:text-indigo-600 text-slate-700 text-xs font-semibold border border-slate-200 transition-colors"
                 >
-                  <span>View Details & Purchase</span>
+                  <span>View details &amp; buy</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>

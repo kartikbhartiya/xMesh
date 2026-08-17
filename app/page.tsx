@@ -1,18 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { 
-  Zap, 
-  ShieldCheck, 
-  Globe2, 
-  Store, 
-  ArrowRight, 
-  CheckCircle2, 
-  Bot, 
-  Lock, 
-  Cpu, 
-  CreditCard,
-  FileText
-} from "lucide-react";
+import { Zap, ShieldCheck, Globe2, Store, ArrowRight, Bot, CreditCard } from "lucide-react";
 
 export default function LandingPage() {
   return (
@@ -29,23 +17,23 @@ export default function LandingPage() {
         </h1>
 
         <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal">
-          Discover paid APIs, execute autonomous machine micro-payments, verify transactions, and monitor real-time facilitator telemetry on one unified platform.
+          Eight professional AI tools — code review, contract risk, prompt guardrails and more — metered per request in USDC on Algorand. Plus an autonomous agent that picks a tool, checks its budget, and pays for it itself.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
           <Link
-            href="/dashboard/marketplace"
+            href="/dashboard/agent"
             className="flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-500/20 transition-transform hover:scale-105"
           >
-            <span>Explore Discovery Marketplace</span>
+            <span>Watch the agent buy a tool</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
 
           <Link
-            href="/dashboard"
+            href="/dashboard/marketplace"
             className="flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold border border-slate-200 shadow-xs transition-colors"
           >
-            <span>Open Facilitator OS</span>
+            <span>Browse the marketplace</span>
           </Link>
         </div>
       </div>
@@ -71,7 +59,7 @@ export default function LandingPage() {
               <Zap className="w-6 h-6 fill-current" />
             </div>
             <h3 className="text-base font-bold text-slate-900">Pay-Per-Call Micropayments</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">Pay $0.01 or $0.005 per execution with instant settlement and 99.94% success rate.</p>
+            <p className="text-xs text-slate-600 leading-relaxed">Pay 0.005–0.02 USDC per execution, settled on Algorand TestNet in seconds.</p>
           </div>
 
           <div className="saas-card p-6 space-y-3">
@@ -79,7 +67,7 @@ export default function LandingPage() {
               <ShieldCheck className="w-6 h-6" />
             </div>
             <h3 className="text-base font-bold text-slate-900">Cryptographic Proof Receipts</h3>
-            <p className="text-xs text-slate-600 leading-relaxed">Every transaction generates an immutable SHA-256 signed receipt for auditing and tax compliance.</p>
+            <p className="text-xs text-slate-600 leading-relaxed">Every payment is a real Algorand transaction, independently verifiable on the Lora explorer.</p>
           </div>
         </div>
       </div>
@@ -87,41 +75,57 @@ export default function LandingPage() {
       {/* Feature Showcase Modules */}
       <div className="max-w-6xl mx-auto space-y-8">
         <div className="text-center space-y-2">
-          <h2 className="text-2xl font-bold text-slate-900">Platform Feature Showcase</h2>
-          <p className="text-xs text-slate-500">Built directly on top of the Algorand x402 Facilitator API</p>
+          <h2 className="text-2xl font-bold text-slate-900">See it work</h2>
+          <p className="text-xs text-slate-500">Built on @x402-avm and the GoPlausible facilitator, on Algorand TestNet</p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-          <Link href="/dashboard/marketplace" className="saas-card saas-card-hover p-5 space-y-3 block group">
+          <Link href="/dashboard/agent" className="saas-card saas-card-hover p-5 space-y-3 block group">
             <div className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 w-fit">
-              <Store className="w-5 h-5" />
-            </div>
-            <h3 className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">1. Discovery Marketplace</h3>
-            <p className="text-[11px] text-slate-500">Explore paid AI services registered on the x402 Facilitator Bazaar.</p>
-          </Link>
-
-          <Link href="/dashboard/merchants" className="saas-card saas-card-hover p-5 space-y-3 block group">
-            <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 w-fit">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <h3 className="text-sm font-bold text-slate-900 group-hover:text-emerald-600 transition-colors">2. Merchant Directory</h3>
-            <p className="text-[11px] text-slate-500">View verified merchants, settlement volumes, and trust metrics.</p>
-          </Link>
-
-          <Link href="/dashboard/networks" className="saas-card saas-card-hover p-5 space-y-3 block group">
-            <div className="p-2.5 rounded-xl bg-cyan-50 text-cyan-600 w-fit">
-              <Globe2 className="w-5 h-5" />
-            </div>
-            <h3 className="text-sm font-bold text-slate-900 group-hover:text-cyan-600 transition-colors">3. Multi-Chain Networks</h3>
-            <p className="text-[11px] text-slate-500">Supported networks including Algorand Mainnet, Base, Solana & Ethereum.</p>
-          </Link>
-
-          <Link href="/dashboard/assistant" className="saas-card saas-card-hover p-5 space-y-3 block group">
-            <div className="p-2.5 rounded-xl bg-purple-50 text-purple-600 w-fit">
               <Bot className="w-5 h-5" />
             </div>
-            <h3 className="text-sm font-bold text-slate-900 group-hover:text-purple-600 transition-colors">4. AI Commerce Assistant</h3>
-            <p className="text-[11px] text-slate-500">Query Facilitator telemetry using natural language chat.</p>
+            <h3 className="text-sm font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
+              1. Autonomous agent
+            </h3>
+            <p className="text-[11px] text-slate-500">
+              Give it a task. It picks a tool, checks its budget, and pays for the call itself.
+            </p>
+          </Link>
+
+          <Link href="/dashboard/marketplace" className="saas-card saas-card-hover p-5 space-y-3 block group">
+            <div className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 w-fit">
+              <Store className="w-5 h-5" />
+            </div>
+            <h3 className="text-sm font-bold text-slate-900 group-hover:text-emerald-600 transition-colors">
+              2. Eight paid tools
+            </h3>
+            <p className="text-[11px] text-slate-500">
+              Code review, contract risk, regex, triage and more — 0.005 to 0.05 USDC per call.
+            </p>
+          </Link>
+
+          <Link href="/dashboard/security" className="saas-card saas-card-hover p-5 space-y-3 block group">
+            <div className="p-2.5 rounded-xl bg-cyan-50 text-cyan-600 w-fit">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <h3 className="text-sm font-bold text-slate-900 group-hover:text-cyan-600 transition-colors">
+              3. Security console
+            </h3>
+            <p className="text-[11px] text-slate-500">
+              Enforced spend caps, an injection guardrail, and a hash-chained audit log.
+            </p>
+          </Link>
+
+          <Link href="/dashboard/docs" className="saas-card saas-card-hover p-5 space-y-3 block group">
+            <div className="p-2.5 rounded-xl bg-purple-50 text-purple-600 w-fit">
+              <Globe2 className="w-5 h-5" />
+            </div>
+            <h3 className="text-sm font-bold text-slate-900 group-hover:text-purple-600 transition-colors">
+              4. MCP server
+            </h3>
+            <p className="text-[11px] text-slate-500">
+              Any MCP-capable agent can discover these tools and buy them per call.
+            </p>
           </Link>
         </div>
       </div>

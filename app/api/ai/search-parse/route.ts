@@ -23,16 +23,16 @@ Return strictly valid JSON with this shape (no code block wrappers):
 }`;
 
     const jsonStr = await GroqService.generateJson([{ role: "user", content: prompt }]);
-    let parsed: any = {};
+    let parsed: Record<string, unknown> = {};
     try {
       const cleanJson = jsonStr.replace(/```json/g, "").replace(/```/g, "").trim();
       parsed = JSON.parse(cleanJson);
-    } catch (e) {
+    } catch {
       parsed = { category: "all", maxPrice: null, searchTerm: query };
     }
 
     return NextResponse.json(parsed);
-  } catch (error: any) {
+  } catch {
     return NextResponse.json({ category: "all", maxPrice: null, searchTerm: "" });
   }
 }
